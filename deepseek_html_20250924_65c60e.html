@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Auditoria - Ânima</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><text x="50%" y="50%" font-family="Arial" font-size="24" fill="rgba(128, 0, 128, 0.05)" text-anchor="middle" dominant-baseline="middle">ânima</text></svg>');
+            background-repeat: repeat;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #8A2BE2, #6A0DAD);
+        }
+        
+        h1, h2 {
+            color: #6A0DAD;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4B0082;
+        }
+        
+        input[type="text"], input[type="date"], textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus, input[type="date"]:focus, textarea:focus, select:focus {
+            border-color: #8A2BE2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(138, 43, 226, 0.2);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .radio-option, .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .radio-option:hover, .checkbox-option:hover {
+            background-color: #f9f5ff;
+        }
+        
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #8A2BE2;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background-color: #8A2BE2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            background-color: #6A0DAD;
+        }
+        
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .btn-prev {
+            background-color: #9370DB;
+        }
+        
+        .btn-prev:hover {
+            background-color: #7B68EE;
+        }
+        
+        .btn-submit {
+            background-color: #6A0DAD;
+        }
+        
+        .btn-submit:hover {
+            background-color: #4B0082;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #8A2BE2, #6A0DAD);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .page-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #6A0DAD;
+            font-weight: 600;
+        }
+        
+        .concept-box {
+            background-color: #f9f5ff;
+            border-left: 4px solid #8A2BE2;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .concept-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #6A0DAD;
+        }
+        
+        #chart-container {
+            margin-top: 30px;
+            height: 400px;
+        }
+        
+        .summary {
+            background-color: #f9f5ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            border: 1px solid #e6e0ff;
+        }
+        
+        .header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #6A0DAD;
+            text-transform: uppercase;
+        }
+        
+        .logo-circle {
+            width: 40px;
+            height: 40px;
+            background-color: #8A2BE2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-logo">
+            <div class="logo-circle">A</div>
+            <div class="logo-text">Ânima</div>
+        </div>
+        
+        <h1>Formulário de Auditoria</h1>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="page-indicator" id="page-indicator">Página 1 de 8</div>
+        
+        <!-- Página 1 - Conceitos de Avaliação -->
+        <div class="page active" id="page1">
+            <h2>Conceitos de Avaliação</h2>
+            
+            <div class="concept-box">
+                <div class="concept-title">Excelente</div>
+                <p>O atendimento foi completo, resolutivo e humano. Houve domínio técnico e conexão emocional com o estudante. Demonstra os padrões ideais da área e pode ser referência para outros atendimentos.</p>
+            </div>
+            
+            <div class="concept-box">
+                <div class="concept-title">Bom</div>
+                <p>O atendimento atendeu às expectativas em termos técnicos e de empatia, mas com espaço para refinamento. Pode ter pequenas falhas de linguagem, conexão ou condução, sem comprometer a experiência geral.</p>
+            </div>
+            
+            <div class="concept-box">
+                <div class="concept-title">Adequado</div>
+                <p>Atendimento funcional, mas com desvios relevantes: ausência de empatia, explicações pouco claras, ou insegurança na condução. A resolução foi alcançada, mas com impacto negativo na percepção do estudante.</p>
+            </div>
+            
+            <div class="concept-box">
+                <div class="concept-title">Necessita Melhorar</div>
+                <p>O atendimento não garantiu compreensão ou acolhimento, resultando em ruído na comunicação, sentimento de abandono ou falta de confiança por parte do estudante. É necessário alinhamento imediato com supervisão.</p>
+            </div>
+            
+            <div class="navigation">
+                <button disabled class="btn-prev">Anterior</button>
+                <button class="btn-next" onclick="nextPage()">Próxima</button>
+            </div>
+        </div>
+        
+        <!-- Página 2 - Identificação -->
+        <div class="page" id="page2">
+            <h2>Identificação</h2>
+            
+            <div class="form-group">
+                <label for="nome">1- Nome do colaborador(a):</label>
+                <input type="text" id="nome" name="nome">
+            </div>
+            
+            <div class="form-group">
+                <label for="lider">2- Líder:</label>
+                <input type="text" id="lider" name="lider">
+            </div>
+            
+            <div class="form-group">
+                <label for="data">3- Data da monitoria:</label>
+                <input type="date" id="data" name="data">
+            </div>
+            
+            <div class="form-group">
+                <label>4- Canal:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="cxone" name="canal" value="Cxone">
+                        <label for="cxone">Cxone</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="outro" name="canal" value="Outro">
+                        <label for="outro">Outro</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>5- Monitor(a):</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="danielle" name="monitor" value="Danielle">
+                        <label for="danielle">Danielle</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="camila" name="monitor" value="Camila">
+                        <label for="camila">Camila</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="motivo">6- Motivo do atendimento (resumo):</label>
+                <textarea id="motivo" name="motivo"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="id">7- ID ou código do atendimento (se aplicável):</label>
+                <input type="text" id="id" name="id">
+            </div>
+            
+            <div class="navigation">
+                <button class="btn-prev" onclick="prevPage()">Anterior</button>
+                <button class="btn-next" onclick="nextPage()">Próxima</button>
+            </div>
+        </div>
+        
+        <!-- Página 3 - Acolhimento e Postura -->
+        <div class="page" id="page3">
+            <h2>Acolhimento e Postura</h2>
+            
+            <div class="form-group">
+                <label>8- Saudação com empatia e disposição:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="saudacao_excelente" name="saudacao" value="Excelente">
+                        <label for="saudacao_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="saudacao_bom" name="saudacao" value="Bom">
+                        <label for="saudacao_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="saudacao_adequado" name="saudacao" value="Adequado">
+                        <label for="saudacao_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="saudacao_melhorar" name="saudacao" value="Necessita Melhorar">
+                        <label for="saudacao_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>9- Comunicação clara, escuta ativa e tom acolhedor:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="comunicacao_excelente" name="comunicacao" value="Excelente">
+                        <label for="comunicacao_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="comunicacao_bom" name="comunicacao" value="Bom">
+                        <label for="comunicacao_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="comunicacao_adequado" name="comunicacao" value="Adequado">
+                        <label for="comunicacao_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="comunicacao_melhorar" name="comunicacao" value="Necessita Melhorar">
+                        <label for="comunicacao_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>10- Postura profissional e respeito ao tempo do estudante:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="postura_excelente" name="postura" value="Excelente">
+                        <label for="postura_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="postura_bom" name="postura" value="Bom">
+                        <label for="postura_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="postura_adequado" name="postura" value="Adequado">
+                        <label for="postura_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="postura_melhorar" name="postura" value="Necessita Melhorar">
+                        <label for="postura_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>11- Demonstra domínio emocional mesmo diante de resistência:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="dominio_excelente" name="dominio" value="Excelente">
+                        <label for="dominio_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="dominio_bom" name="dominio" value="Bom">
+                        <label for="dominio_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="dominio_adequado" name="dominio" value="Adequado">
+                        <label for="dominio_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="dominio_melhorar" name="dominio" value="Necessita Melhorar">
+                        <label for="dominio_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn-prev" onclick="prevPage()">Anterior</button>
+                <button class="btn-next" onclick="nextPage()">Próxima</button>
+            </div>
+        </div>
+        
+        <!-- Página 4 - Clareza e Resolução -->
+        <div class="page" id="page4">
+            <h2>Clareza e Resolução</h2>
+            
+            <div class="form-group">
+                <label>12- Entende corretamente a demanda antes de responder:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="demanda_excelente" name="demanda" value="Excelente">
+                        <label for="demanda_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="demanda_bom" name="demanda" value="Bom">
+                        <label for="demanda_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="demanda_adequado" name="demanda" value="Adequado">
+                        <label for="demanda_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="demanda_melhorar" name="demanda" value="Necessita Melhorar">
+                        <label for="demanda_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>13- Explica os caminhos e soluções com clareza (sem jargões):</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="explicacao_excelente" name="explicacao" value="Excelente">
+                        <label for="explicacao_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="explicacao_bom" name="explicacao" value="Bom">
+                        <label for="explicacao_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="explicacao_adequado" name="explicacao" value="Adequado">
+                        <label for="explicacao_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="explicacao_melhorar" name="explicacao" value="Necessita Melhorar">
+                        <label for="explicacao_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>14- Usa linguagem adaptada ao perfil do estudante:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="linguagem_excelente" name="linguagem" value="Excelente">
+                        <label for="linguagem_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="linguagem_bom" name="linguagem" value="Bom">
+                        <label for="linguagem_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="linguagem_adequado" name="linguagem" value="Adequado">
+                        <label for="linguagem_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="linguagem_melhorar" name="linguagem" value="Necessita Melhorar">
+                        <label for="linguagem_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>15- Conduz o atendimento até a resolução (ou encaminha corretamente):</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="resolucao_excelente" name="resolucao" value="Excelente">
+                        <label for="resolucao_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="resolucao_bom" name="resolucao" value="Bom">
+                        <label for="resolucao_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="resolucao_adequado" name="resolucao" value="Adequado">
+                        <label for="resolucao_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="resolucao_melhorar" name="resolucao" value="Necessita Melhorar">
+                        <label for="resolucao_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn-prev" onclick="prevPage()">Anterior</button>
+                <button class="btn-next" onclick="nextPage()">Próxima</button>
+            </div>
+        </div>
+        
+        <!-- Página 5 - Encantamento e Valor Agregado -->
+        <div class="page" id="page5">
+            <h2>Encantamento e Valor Agregado</h2>
+            
+            <div class="form-group">
+                <label>16- Demonstra escuta além da demanda direta:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="escuta_excelente" name="escuta" value="Excelente">
+                        <label for="escuta_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="escuta_bom" name="escuta" value="Bom">
+                        <label for="escuta_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="escuta_adequado" name="escuta" value="Adequado">
+                        <label for="escuta_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="escuta_melhorar" name="escuta" value="Necessita Melhorar">
+                        <label for="escuta_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>17- Personaliza a resposta com empatia e intenção real de ajudar:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="personaliza_excelente" name="personaliza" value="Excelente">
+                        <label for="personaliza_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="personaliza_bom" name="personaliza" value="Bom">
+                        <label for="personaliza_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="personaliza_adequado" name="personaliza" value="Adequado">
+                        <label for="personaliza_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="personaliza_melhorar" name="personaliza" value="Necessita Melhorar">
+                        <label for="personaliza_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>18- Cria valor ao explicar o contexto institucional (políticas, prazos):</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="valor_excelente" name="valor" value="Excelente">
+                        <label for="valor_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="valor_bom" name="valor" value="Bom">
+                        <label for="valor_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="valor_adequado" name="valor" value="Adequado">
+                        <label for="valor_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="valor_melhorar" name="valor" value="Necessita Melhorar">
+                        <label for="valor_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>19- Fecha o atendimento com disposição e acolhimento:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="fechamento_excelente" name="fechamento" value="Excelente">
+                        <label for="fechamento_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="fechamento_bom" name="fechamento" value="Bom">
+                        <label for="fechamento_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="fechamento_adequado" name="fechamento" value="Adequado">
+                        <label for="fechamento_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="fechamento_melhorar" name="fechamento" value="Necessita Melhorar">
+                        <label for="fechamento_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn-prev" onclick="prevPage()">Anterior</button>
+                <button class="btn-next" onclick="nextPage()">Próxima</button>
+            </div>
+        </div>
+        
+        <!-- Página 6 - Conformidade Técnica -->
+        <div class="page" id="page6">
+            <h2>Conformidade Técnica</h2>
+            
+            <div class="form-group">
+                <label>20- Cumpriu fluxos e prazos definidos:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="fluxos_excelente" name="fluxos" value="Excelente">
+                        <label for="fluxos_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="fluxos_bom" name="fluxos" value="Bom">
+                        <label for="fluxos_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="fluxos_adequado" name="fluxos" value="Adequado">
+                        <label for="fluxos_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="fluxos_melhorar" name="fluxos" value="Necessita Melhorar">
+                        <label for="fluxos_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>21- Utilizou os sistemas corretamente (se aplicável):</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="sistemas_excelente" name="sistemas" value="Excelente">
+                        <label for="sistemas_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="sistemas_bom" name="sistemas" value="Bom">
+                        <label for="sistemas_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="sistemas_adequado" name="sistemas" value="Adequado">
+                        <label for="sistemas_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="sistemas_melhorar" name="sistemas" value="Necessita Melhorar">
+                        <label for="sistemas_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>22- Registrou a interação conforme o padrão da área:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="registro_excelente" name="registro" value="Excelente">
+                        <label for="registro_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="registro_bom" name="registro" value="Bom">
+                        <label for="registro_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="registro_adequado" name="registro" value="Adequado">
+                        <label for="registro_adequado">Adequado</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="registro_melhorar" name="registro" value="Necessita Melhorar">
+                        <label for="registro_melhorar">Necessita Melhorar</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn-prev" onclick="prevPage()">Anterior</button>
+                <button class="btn-next" onclick="nextPage()">Próxima</button>
+            </div>
+        </div>
+        
+        <!-- Página 7 - Impressão Geral do Atendimento -->
+        <div class="page" id="page7">
+            <h2>Impressão Geral do Atendimento</h2>
+            
+            <div class="form-group">
+                <label>23- Conceito atribuível:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="conceito_excelente" name="conceito" value="Excelente">
+                        <label for="conceito_excelente">Excelente</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="conceito_bom" name="conceito" value="Bom">
+                        <label for="conceito_bom">Bom</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="conceito_regular" name="conceito" value="Regular">
+                        <label for="conceito_regular">Regular</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="conceito_insatisfatorio" name="conceito" value="Insatisfatório">
+                        <label for="conceito_insatisfatorio">Insatisfatório</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="justificativa">24- Justificativa breve:</label>
+                <textarea id="justificativa" name="justificativa"></textarea>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn-prev" onclick="prevPage()">Anterior</button>
+                <button class="btn-next" onclick="nextPage()">Próxima</button>
+            </div>
+        </div>
+        
+        <!-- Página 8 - Ações pós-monitoria -->
+        <div class="page" id="page8">
+            <h2>Ações pós-monitoria</h2>
+            
+            <div class="form-group">
+                <label>25- Ações pós-monitoria:</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="acao_feedback" name="acao" value="Feedback realizado com o colaborador">
+                        <label for="acao_feedback">Feedback realizado com o colaborador</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="acao_encaminhamento" name="acao" value="Encaminhamento à supervisão para desdobramentos">
+                        <label for="acao_encaminhamento">Encaminhamento à supervisão para desdobramentos</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="acao_destaque" name="acao" value="Caso de destaque (pode ser usado para treinamento)">
+                        <label for="acao_destaque">Caso de destaque (pode ser usado para treinamento)</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>26- Zerar monitoria:</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="zerar_sim" name="zerar" value="Sim">
+                        <label for="zerar_sim">Sim</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="zerar_nao" name="zerar" value="Não">
+                        <label for="zerar_nao">Não</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn-prev" onclick="prevPage()">Anterior</button>
+                <button class="btn-submit" onclick="submitForm()">Enviar Formulário</button>
+            </div>
+        </div>
+        
+        <!-- Página de Resultados -->
+        <div class="page" id="results-page">
+            <h2>Resultados da Auditoria</h2>
+            
+            <div class="summary" id="summary">
+                <!-- Resumo dos dados será inserido aqui -->
+            </div>
+            
+            <div id="chart-container">
+                <canvas id="results-chart"></canvas>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn-prev" onclick="prevPage()">Anterior</button>
+                <button class="btn-submit" onclick="resetForm()">Nova Auditoria</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 8;
+        
+        // Atualizar a barra de progresso e indicador de página
+        function updateProgress() {
+            const progress = document.getElementById('progress');
+            const pageIndicator = document.getElementById('page-indicator');
+            
+            const progressPercentage = ((currentPage - 1) / totalPages) * 100;
+            progress.style.width = `${progressPercentage}%`;
+            pageIndicator.textContent = `Página ${currentPage} de ${totalPages}`;
+        }
+        
+        // Navegar para a próxima página
+        function nextPage() {
+            if (currentPage < totalPages) {
+                document.getElementById(`page${currentPage}`).classList.remove('active');
+                currentPage++;
+                document.getElementById(`page${currentPage}`).classList.add('active');
+                updateProgress();
+            }
+        }
+        
+        // Navegar para a página anterior
+        function prevPage() {
+            if (currentPage > 1) {
+                document.getElementById(`page${currentPage}`).classList.remove('active');
+                currentPage--;
+                document.getElementById(`page${currentPage}`).classList.add('active');
+                updateProgress();
+            }
+        }
+        
+        // Coletar dados do formulário
+        function collectFormData() {
+            const formData = {
+                // Página 2 - Identificação
+                nome: document.getElementById('nome').value,
+                lider: document.getElementById('lider').value,
+                data: document.getElementById('data').value,
+                canal: document.querySelector('input[name="canal"]:checked')?.value || '',
+                monitor: document.querySelector('input[name="monitor"]:checked')?.value || '',
+                motivo: document.getElementById('motivo').value,
+                id: document.getElementById('id').value,
+                
+                // Página 3 - Acolhimento e Postura
+                saudacao: document.querySelector('input[name="saudacao"]:checked')?.value || '',
+                comunicacao: document.querySelector('input[name="comunicacao"]:checked')?.value || '',
+                postura: document.querySelector('input[name="postura"]:checked')?.value || '',
+                dominio: document.querySelector('input[name="dominio"]:checked')?.value || '',
+                
+                // Página 4 - Clareza e Resolução
+                demanda: document.querySelector('input[name="demanda"]:checked')?.value || '',
+                explicacao: document.querySelector('input[name="explicacao"]:checked')?.value || '',
+                linguagem: document.querySelector('input[name="linguagem"]:checked')?.value || '',
+                resolucao: document.querySelector('input[name="resolucao"]:checked')?.value || '',
+                
+                // Página 5 - Encantamento e Valor Agregado
+                escuta: document.querySelector('input[name="escuta"]:checked')?.value || '',
+                personaliza: document.querySelector('input[name="personaliza"]:checked')?.value || '',
+                valor: document.querySelector('input[name="valor"]:checked')?.value || '',
+                fechamento: document.querySelector('input[name="fechamento"]:checked')?.value || '',
+                
+                // Página 6 - Conformidade Técnica
+                fluxos: document.querySelector('input[name="fluxos"]:checked')?.value || '',
+                sistemas: document.querySelector('input[name="sistemas"]:checked')?.value || '',
+                registro: document.querySelector('input[name="registro"]:checked')?.value || '',
+                
+                // Página 7 - Impressão Geral
+                conceito: document.querySelector('input[name="conceito"]:checked')?.value || '',
+                justificativa: document.getElementById('justificativa').value,
+                
+                // Página 8 - Ações pós-monitoria
+                acoes: Array.from(document.querySelectorAll('input[name="acao"]:checked')).map(cb => cb.value),
+                zerar: document.querySelector('input[name="zerar"]:checked')?.value || ''
+            };
+            
+            return formData;
+        }
+        
+        // Gerar resumo dos dados
+        function generateSummary(formData) {
+            let summaryHTML = `
+                <h3>Resumo da Auditoria</h3>
+                <p><strong>Colaborador:</strong> ${formData.nome || 'Não informado'}</p>
+                <p><strong>Líder:</strong> ${formData.lider || 'Não informado'}</p>
+                <p><strong>Data:</strong> ${formData.data || 'Não informado'}</p>
+                <p><strong>Conceito Geral:</strong> ${formData.conceito || 'Não avaliado'}</p>
+            `;
+            
+            return summaryHTML;
+        }
+        
+        // Gerar gráfico de resultados
+        function generateChart(formData) {
+            const ctx = document.getElementById('results-chart').getContext('2d');
+            
+            // Agrupar avaliações por categoria
+            const categorias = {
+                'Acolhimento e Postura': [
+                    formData.saudacao, formData.comunicacao, formData.postura, formData.dominio
+                ],
+                'Clareza e Resolução': [
+                    formData.demanda, formData.explicacao, formData.linguagem, formData.resolucao
+                ],
+                'Encantamento e Valor': [
+                    formData.escuta, formData.personaliza, formData.valor, formData.fechamento
+                ],
+                'Conformidade Técnica': [
+                    formData.fluxos, formData.sistemas, formData.registro
+                ]
+            };
+            
+            // Calcular pontuação média por categoria
+            const pontuacoes = {};
+            const labels = [];
+            const data = [];
+            const cores = [];
+            
+            for (const [categoria, avaliacoes] of Object.entries(categorias)) {
+                const avaliacoesValidas = avaliacoes.filter(a => a !== '');
+                if (avaliacoesValidas.length > 0) {
+                    let soma = 0;
+                    avaliacoesValidas.forEach(av => {
+                        switch(av) {
+                            case 'Excelente': soma += 4; break;
+                            case 'Bom': soma += 3; break;
+                            case 'Adequado': case 'Regular': soma += 2; break;
+                            case 'Necessita Melhorar': case 'Insatisfatório': soma += 1; break;
+                        }
+                    });
+                    
+                    const media = soma / avaliacoesValidas.length;
+                    pontuacoes[categoria] = media;
+                    labels.push(categoria);
+                    data.push(media);
+                    
+                    // Definir cores baseadas na pontuação
+                    if (media >= 3.5) cores.push('#27ae60'); // Verde para excelente
+                    else if (media >= 2.5) cores.push('#3498db'); // Azul para bom
+                    else if (media >= 1.5) cores.push('#f39c12'); // Amarelo para adequado/regular
+                    else cores.push('#e74c3c'); // Vermelho para precisa melhorar/insatisfatório
+                }
+            }
+            
+            // Criar o gráfico
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Pontuação Média',
+                        data: data,
+                        backgroundColor: cores,
+                        borderColor: '#2c3e50',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 4,
+                            ticks: {
+                                callback: function(value) {
+                                    if (value === 4) return 'Excelente';
+                                    if (value === 3) return 'Bom';
+                                    if (value === 2) return 'Adequado';
+                                    if (value === 1) return 'Necessita Melhorar';
+                                    return value;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed.x;
+                                    if (value >= 3.5) return 'Excelente';
+                                    if (value >= 2.5) return 'Bom';
+                                    if (value >= 1.5) return 'Adequado';
+                                    return 'Necessita Melhorar';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Enviar formulário
+        function submitForm() {
+            const formData = collectFormData();
+            
+            // Gerar resumo
+            document.getElementById('summary').innerHTML = generateSummary(formData);
+            
+            // Gerar gráfico
+            generateChart(formData);
+            
+            // Navegar para a página de resultados
+            document.getElementById(`page${currentPage}`).classList.remove('active');
+            document.getElementById('results-page').classList.add('active');
+            currentPage = 9; // Página de resultados
+            updateProgress();
+        }
+        
+        // Reiniciar formulário
+        function resetForm() {
+            // Limpar todos os campos
+            document.querySelectorAll('input, textarea').forEach(element => {
+                if (element.type === 'text' || element.type === 'date' || element.tagName === 'TEXTAREA') {
+                    element.value = '';
+                } else if (element.type === 'radio' || element.type === 'checkbox') {
+                    element.checked = false;
+                }
+            });
+            
+            // Voltar para a primeira página
+            document.getElementById('results-page').classList.remove('active');
+            currentPage = 1;
+            document.getElementById(`page${currentPage}`).classList.add('active');
+            updateProgress();
+        }
+        
+        // Inicializar a barra de progresso
+        updateProgress();
+    </script>
+</body>
+</html>
